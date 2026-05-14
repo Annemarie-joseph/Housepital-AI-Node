@@ -1,1 +1,39 @@
+name: Housepital AI Node CI
 
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    name: Compile ESP32 Firmware
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Compile Arduino Sketch
+        uses: arduino/compile-action@v1
+        with:
+          # Specify the ESP32 board
+          fqbn: esp32:esp32:esp32
+          
+          # Path to your sketch folder
+          sketch-paths: |
+            ./HousepitalNode
+          
+          # Install required libraries by their exact Library Manager names
+          libraries: |
+            - name: Adafruit GFX Library
+            - name: Adafruit ILI9341
+            - name: SparkFun MAX3010x Pulse and Proximity Sensor Library
+            
+      # Optional: Upload the compiled binary as a GitHub Artifact so you can download it
+      - name: Upload Compiled Firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: esp32-firmware
+          path: ./HousepitalNode/build/esp32.esp32.esp32/**/*.bin
